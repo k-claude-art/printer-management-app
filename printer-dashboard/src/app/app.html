@@ -1,0 +1,41 @@
+@let t = m();
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <span class="logo">🖨</span>
+      <div>
+        <b>{{ t.appName }}</b>
+        <small>{{ t.company }}</small>
+      </div>
+    </div>
+    <nav class="nav" [attr.aria-label]="t.nav.menu">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span>📊</span><em>{{ t.nav.dashboard }}</em></a>
+      <a routerLink="/jobs" routerLinkActive="active"><span>🗂</span><em>{{ t.nav.jobs }}</em>
+        @if (store.summary()?.waitingJobs; as n) { <i class="count">{{ n }}</i> }
+      </a>
+      <a routerLink="/errors" routerLinkActive="active"><span>⚠</span><em>{{ t.nav.errors }}</em>
+        @if (store.summary()?.unresolvedErrors; as n) { <i class="count red">{{ n }}</i> }
+      </a>
+      <button type="button" class="nav-settings" (click)="settings.open()" aria-haspopup="dialog"><span>⚙</span><em>{{ t.nav.settings }}</em></button>
+    </nav>
+    <div class="sim">
+      @let running = store.summary()?.running ?? false;
+      <span class="dot" [class.on]="running && !store.connectionError()"></span>
+      <span>{{ store.connectionError() ? t.sim.disconnected : running ? t.sim.running : t.sim.paused }}</span>
+      <button class="btn small" (click)="toggle()" [disabled]="!!store.connectionError()">{{ running ? t.sim.stop : t.sim.resume }}</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    @if (store.connectionError(); as err) {
+      <div class="alert al-error conn" role="alert">
+        <span>🔌 {{ t.loadError[err] }}</span>
+        <button class="btn" (click)="store.reload()">{{ t.reconnect }}</button>
+      </div>
+    }
+    <router-outlet />
+    <p class="note">{{ t.note }}</p>
+  </main>
+</div>
+
+<app-settings-dialog #settings />

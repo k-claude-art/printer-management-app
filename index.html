@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自己紹介 | KOJ</title>
+<style>
+  :root {
+    --text: #1e293b;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --cyan: #06b6d4;
+    --orange: #f97316;
+    --line: #e2e8f0;
+    --soft: #f1f5ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: #f8fafc;
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  /* ヒーロー */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #2563eb 0%, #0ea5e9 55%, #22d3ee 100%);
+    color: #fff;
+    padding: 64px 20px 110px;
+    text-align: center;
+  }
+  .hero::before, .hero::after {
+    content: ""; position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+  }
+  .hero::before { width: 320px; height: 320px; top: -120px; left: -80px; }
+  .hero::after { width: 220px; height: 220px; bottom: -60px; right: -40px; background: rgba(255,255,255,0.18); }
+  .hero > * { position: relative; }
+  .avatar {
+    width: 104px; height: 104px; border-radius: 50%;
+    background: #fff; color: var(--blue);
+    display: grid; place-items: center;
+    font-size: 44px; font-weight: bold; margin: 0 auto 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  }
+  .hero h1 { margin: 0; font-size: 34px; letter-spacing: 0.08em; }
+  .hero .role {
+    display: inline-block; margin-top: 10px;
+    background: rgba(255,255,255,0.2);
+    padding: 4px 16px; border-radius: 999px; font-size: 15px;
+  }
+  .hero .catch { margin: 18px auto 0; max-width: 520px; font-size: 15px; opacity: 0.95; }
+
+  .wrap { max-width: 860px; margin: -70px auto 0; padding: 0 20px 64px; position: relative; }
+
+  /* 数字カード */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .stat {
+    background: #fff; border-radius: 16px; padding: 18px 20px; text-align: center;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, 0.12);
+  }
+  .stat b { display: block; font-size: 26px; line-height: 1.3; color: var(--blue); }
+  .stat:nth-child(2) b { color: var(--cyan); }
+  .stat:nth-child(3) b { color: var(--orange); font-size: 20px; padding: 3px 0; }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  }
+  h2 {
+    margin: 0 0 18px; font-size: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2::before {
+    content: ""; width: 10px; height: 26px; border-radius: 5px;
+    background: linear-gradient(180deg, var(--blue), var(--cyan));
+  }
+  p { margin: 0 0 12px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* 得意なこと */
+  .strengths { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .strength { border-radius: 12px; padding: 16px 18px; border-top: 4px solid; }
+  .strength:nth-child(1) { background: #eff6ff; border-color: var(--blue); }
+  .strength:nth-child(2) { background: #ecfeff; border-color: var(--cyan); }
+  .strength:nth-child(3) { background: #fff7ed; border-color: var(--orange); }
+  .strength .icon { font-size: 24px; line-height: 1; }
+  .strength h3 { margin: 8px 0 4px; font-size: 15px; }
+  .strength p { margin: 0; font-size: 14px; color: var(--muted); }
+
+  /* スキル */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  .tags li {
+    background: linear-gradient(120deg, var(--blue), var(--cyan));
+    color: #fff; font-weight: bold;
+    padding: 4px 14px; border-radius: 999px; font-size: 13px;
+  }
+  .tags.sub li { background: var(--soft); color: var(--blue); font-weight: normal; }
+  .skill-group + .skill-group { margin-top: 16px; }
+  .skill-group h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: normal; }
+
+  /* 経歴（タイムライン） */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px;
+    background: linear-gradient(180deg, var(--blue), var(--cyan), #cbd5e1);
+  }
+  .job { position: relative; padding-bottom: 26px; }
+  .job:last-child { padding-bottom: 0; }
+  .job::before {
+    content: ""; position: absolute; left: -28px; top: 6px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--blue);
+  }
+  .job.now::before { background: var(--blue); box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.18); }
+  .period {
+    display: inline-block; font-size: 12px; color: var(--blue);
+    background: var(--soft); padding: 1px 10px; border-radius: 999px;
+  }
+  .job.now .period { background: var(--blue); color: #fff; }
+  .job h3 { margin: 6px 0 2px; font-size: 16px; }
+  .meta { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .job ul { margin: 0 0 10px; padding-left: 1.2em; font-size: 14px; }
+  .phases { display: flex; flex-wrap: wrap; gap: 4px; }
+  .phase { font-size: 11px; padding: 1px 8px; border-radius: 6px; background: #f1f5f9; color: #a3afbf; }
+  .phase.on { background: #dbeafe; color: var(--blue); font-weight: bold; }
+
+  /* 作ったもの */
+  .works { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .work {
+    border-radius: 12px; padding: 18px; border: 1px solid var(--line);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .work:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(37, 99, 235, 0.12); }
+  .work h3 { margin: 0 0 6px; font-size: 15px; }
+  .work p { margin: 0; color: var(--muted); font-size: 14px; }
+  .work.todo { border-style: dashed; background: #fafcff; }
+  .works { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 560px) { .works { grid-template-columns: 1fr; } }
+  .work.featured {
+    grid-column: 1 / -1;
+    border: 0; background: linear-gradient(135deg, #eff6ff, #ecfeff);
+    border-left: 5px solid var(--blue);
+  }
+  .work.featured h3 { font-size: 17px; }
+  .work-tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0; }
+  .work-tags li { background: #fff; color: var(--blue); font-size: 12px; padding: 2px 10px; border-radius: 999px; }
+  .work .work-point { color: var(--text); font-size: 13px; }
+  .work .work-point + .work-point { margin-top: 6px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 36px; }
+
+  @media (max-width: 560px) {
+    section { padding: 22px 20px; }
+    .hero h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <div class="avatar">K</div>
+    <h1>KOJ</h1>
+    <div class="role">Webエンジニア（Angular / TypeScript）</div>
+    <p class="catch">使いやすさにこだわったWebアプリを、チームと一緒に作っています。</p>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>約5年</b><span>Angular開発</span></div>
+      <div class="stat"><b>約7年</b><span>SEとしての実務</span></div>
+      <div class="stat"><b>詳細設計〜テスト</b><span>担当工程</span></div>
+    </div>
+
+    <section>
+      <h2>自己紹介</h2>
+      <p>Angularを使ったWebアプリ開発に約5年携わっています。主にバックエンドとのAPI連携、PC・スマホ・タブレットに対応したレスポンシブデザイン、使いやすさにこだわったインタラクティブなUIづくりを担当しています。</p>
+      <p>現在の案件では3〜6人のチームで開発しており、技術的な問題が起きたときに素早く原因を見つけて解決する役回りを任されることが多いです。新しく参画したメンバーへのコーディング指導や、コードレビュー・ペアプロでの知見共有を通じて、チーム全体で品質を上げていくことを大切にしています。以前の案件では、チームのスケジュール管理も担当しました。</p>
+    </section>
+
+    <section>
+      <h2>得意なこと</h2>
+      <div class="strengths">
+        <div class="strength">
+          <div class="icon">💻</div>
+          <h3>Webアプリの設計・開発</h3>
+          <p>Angularを用いた詳細設計、設計書の作成、実装まで一貫して担当</p>
+        </div>
+        <div class="strength">
+          <div class="icon">🔍</div>
+          <h3>トラブルの原因調査</h3>
+          <p>技術的な問題を素早く切り分け、解決につなげる</p>
+        </div>
+        <div class="strength">
+          <div class="icon">🤝</div>
+          <h3>チームの品質向上</h3>
+          <p>コードレビュー、ペアプロ、新規参画者へのコーディング指導</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>スキル</h2>
+      <div class="skill-group">
+        <h3>得意な技術</h3>
+        <ul class="tags">
+          <li>Angular</li>
+          <li>TypeScript</li>
+          <li>HTML</li>
+          <li>SCSS</li>
+          <li>レスポンシブデザイン</li>
+          <li>API連携</li>
+        </ul>
+      </div>
+      <div class="skill-group">
+        <h3>経験のある技術</h3>
+        <ul class="tags sub">
+          <li>JavaScript</li>
+          <li>CSS</li>
+          <li>C#</li>
+          <li>XAML</li>
+          <li>Java</li>
+          <li>Spring Boot</li>
+          <li>PHP</li>
+          <li>MQL</li>
+          <li>VBA</li>
+          <li>MySQL</li>
+          <li>WordPress</li>
+          <li>Claude Code</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>経歴</h2>
+      <div class="timeline">
+
+        <div class="job now">
+          <span class="period">2021年9月 〜 現在（約5年4か月）</span>
+          <h3>プリンタ制御システム（Webアプリ）</h3>
+          <p class="meta">SE ／ チーム3〜6名 ／ Angular, TypeScript, HTML, SCSS, C#, XAML ／ Windows</p>
+          <ul>
+            <li>詳細設計書の作成</li>
+            <li>コーディング、各種テスト、プログラム修正</li>
+            <li>テスト仕様書などのドキュメント作成</li>
+            <li>新規参画者へのコーディング指導、コードレビュー</li>
+          </ul>
+          <div class="phases">
+            <span class="phase">要件定義</span><span class="phase">基本設計</span><span class="phase on">詳細設計</span><span class="phase on">実装・単体</span><span class="phase on">結合テスト</span><span class="phase on">総合テスト</span><span class="phase">保守・運用</span>
+          </div>
+        </div>
+
+        <div class="job">
+          <span class="period">2021年2月 〜 2024年5月（3年4か月）</span>
+          <h3>MQLによるEA/インジケーター作成、Webページ制作（副業）</h3>
+          <p class="meta">SE ／ 2名 ／ JavaScript, HTML, CSS, MQL, PHP, MySQL, WordPress ／ Windows</p>
+          <ul>
+            <li>WordPress / JavaScript / HTML / CSS によるWebページ制作</li>
+            <li>MQLでのEA（自動売買プログラム）、インジケーター制作</li>
+          </ul>
+          <div class="phases">
+            <span class="phase">要件定義</span><span class="phase on">基本設計</span><span class="phase on">詳細設計</span><span class="phase on">実装・単体</span><span class="phase on">結合テスト</span><span class="phase on">総合テスト</span><span class="phase on">保守・運用</span>
+          </div>
+        </div>
+
+        <div class="job">
+          <span class="period">2019年4月 〜 2021年1月（1年10か月）</span>
+          <h3>自動車部品検品作業のスケジュール管理</h3>
+          <p class="meta">管理補助 ／ チーム15名 ／ VBA</p>
+          <ul>
+            <li>検品作業のスケジュール管理、作業補助</li>
+            <li>VBAによる簡単な業務効率化</li>
+          </ul>
+        </div>
+
+        <div class="job">
+          <span class="period">2017年4月 〜 2018年10月（1年7か月）</span>
+          <h3>銀行内Webシステムのバグ修正・運用</h3>
+          <p class="meta">SE ／ チーム8名 ／ Java ／ Windows</p>
+          <ul>
+            <li>Webシステムのバグ修正</li>
+            <li>システムの運用・保守</li>
+            <li>チームのスケジュール管理</li>
+          </ul>
+          <div class="phases">
+            <span class="phase">要件定義</span><span class="phase">基本設計</span><span class="phase">詳細設計</span><span class="phase on">実装・単体</span><span class="phase on">結合テスト</span><span class="phase">総合テスト</span><span class="phase on">保守・運用</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section>
+      <h2>作ったもの</h2>
+      <div class="works">
+        <div class="work featured">
+          <h3>🖨 プリンター管理ダッシュボード</h3>
+          <p>架空の会社のプリンターを管理するWebアプリ。フロントエンド（Angular）とバックエンド（Spring Boot）を分け、REST APIで通信。状態の一覧、印刷ジョブの順番待ち（並べ替え・キャンセル）、トナー・用紙の残量（トナー切れ・用紙切れで自動停止）、エラー履歴、スマホ対応。ポップアップのシステム設定から、プリンターの登録・編集・削除、日本語／英語の切り替え、画面の更新間隔の変更ができる。印刷の進行や紙詰まりはサーバー側のシミュレーションで再現。</p>
+          <ul class="work-tags">
+            <li>Angular 22</li><li>TypeScript</li><li>Signals</li><li>Java 17</li><li>Spring Boot 4</li><li>REST API</li><li>JUnit</li><li>Vitest</li><li>多言語対応</li><li>レスポンシブ</li><li>Claude Code</li>
+          </ul>
+          <p class="work-point"><b>工夫した点：</b>一括取得ではなく、画面ごとに必要なデータだけを返すAPIを設計（カードを押すと詳細APIを呼ぶ）。状態を変える処理はバックエンドに集約し、画面とタイマーが同時に操作しても壊れないよう排他制御を実装。登録・更新・削除はPOST・PUT・DELETEで分け、入力エラーは400、IPの重複や印刷中の削除は409と、HTTPステータスを使い分け。画面の文言は日英の辞書にまとめ、訳し忘れがあるとビルドエラーになる仕組みにした。</p>
+          <p class="work-point"><b>品質：</b>自動テスト70件（バックエンド53件、フロント17件）。不具合の修正や機能追加では、先にテストを書いて失敗を確認してから実装（テスト駆動）。開発ルールはCLAUDE.mdにまとめ、Claude Codeが規約に沿って開発できるようにした。</p>
+        </div>
+        <div class="work">
+          <h3>🌐 自己紹介ページ（このページ）</h3>
+          <p>Claude Codeを使って、スキルシートの内容をもとに作成。HTMLとCSSで作った1ページのサイト。</p>
+        </div>
+        <div class="work todo">
+          <h3>＋ 次に作るもの</h3>
+          <p>作品ができたらここに追加していきます。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>© KOJ</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "profile",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const h=require('http'),f=require('fs');h.createServer((q,s)=>{s.setHeader('Content-Type','text/html; charset=utf-8');s.end(f.readFileSync('index.html'))}).listen(5173,()=>console.log('ready on 5173'))"],
+      "port": 5173
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "cd api && .\\mvnw.cmd -B spring-boot:run"],
+      "port": 8080,
+      "url": "http://localhost:8080"
+    },
+    {
+      "name": "printer-dashboard",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "printer-dashboard", "start", "--", "--port", "4200"],
+      "port": 4200
+    }
+  ]
+}

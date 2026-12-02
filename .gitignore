@@ -1,0 +1,7 @@
+# 個人の Claude Code 設定（権限など）は共有しない
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# OS・エディターが作るファイル
+.DS_Store
+Thumbs.db

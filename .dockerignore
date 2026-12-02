@@ -1,0 +1,9 @@
+# Docker のビルドに送らないもの（大きい・環境ごとに作り直すもの）
+**/node_modules
+**/dist
+**/.angular
+**/target
+**/.claude
+**/.vscode
+api/src/main/resources/static
+index.html
