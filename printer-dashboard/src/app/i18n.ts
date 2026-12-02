@@ -39,7 +39,7 @@ const ja = {
 
   auth: {
     title: 'ログイン',
-    lead: 'パスワードを入力してください。確認はサーバーで行います。',
+    lead: 'パスワードを入力してください。',
     password: 'パスワード',
     submit: 'ログイン',
     submitting: '確認中…',
@@ -47,7 +47,6 @@ const ja = {
     locked: (min: number) => `続けて間違えたため、一時的にログインできません。約${min}分後にもう一度お試しください。`,
     connection: 'サーバーに接続できません。しばらくしてからもう一度お試しください。',
     expired: 'ログインの有効期限が切れました。もう一度ログインしてください。',
-    demoHint: 'デモ用のパスワード：123',
   },
 
   dashboard: {
@@ -185,7 +184,7 @@ const en: Messages = {
 
   auth: {
     title: 'Log in',
-    lead: 'Enter the password. It is checked on the server.',
+    lead: 'Enter the password.',
     password: 'Password',
     submit: 'Log in',
     submitting: 'Checking…',
@@ -193,7 +192,6 @@ const en: Messages = {
     locked: (min: number) => `Too many failed attempts. Please try again in about ${min} min.`,
     connection: 'Cannot reach the server. Please try again shortly.',
     expired: 'Your session has expired. Please log in again.',
-    demoHint: 'Demo password: 123',
   },
 
   dashboard: {

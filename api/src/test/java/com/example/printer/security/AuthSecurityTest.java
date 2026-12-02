@@ -29,9 +29,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * パスワードはサーバーだけが知っていて（ハッシュで保存）、画面には持たせない。
  * CSRF トークンは、ブラウザ（Angular）と同じく XSRF-TOKEN Cookie から取り出して X-XSRF-TOKEN ヘッダーで送る。
  */
-@SpringBootTest
+@SpringBootTest(properties = AuthSecurityTest.PASSWORD_HASH_PROPERTY)
 @AutoConfigureMockMvc
 class AuthSecurityTest {
+
+    /** テスト専用のパスワード。本番のパスワードはテストに書かない */
+    static final String PASSWORD = "test-password";
+    /** PASSWORD の BCrypt ハッシュ（テストを速くするため強度は最小の 4） */
+    static final String PASSWORD_HASH_PROPERTY =
+            "printer.auth.password-hash=$2a$04$J2csxeT6.cnvwo6k7BmKoeBujxcb1UJ5eGh.xFNd4zVMfWxEnKZMu";
 
     /** テストごとに接続元 IP を変えて、ロックの影響を受けないようにする */
     private static final AtomicInteger IP = new AtomicInteger(1);
@@ -65,7 +71,7 @@ class AuthSecurityTest {
     }
 
     private Session loggedIn() throws Exception {
-        MvcResult res = mvc.perform(login("123", newIp())).andExpect(status().isNoContent()).andReturn();
+        MvcResult res = mvc.perform(login(PASSWORD, newIp())).andExpect(status().isNoContent()).andReturn();
         return new Session((MockHttpSession) res.getRequest().getSession(false),
                 res.getResponse().getCookie("XSRF-TOKEN"));
     }
@@ -116,7 +122,7 @@ class AuthSecurityTest {
                         // 実際のサーバーと同じく「Cookie で届いた有効なセッション」として扱う
                         .with(r -> { r.setRequestedSessionIdValid(true); r.setRemoteAddr(newIp()); return r; })
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"password\":\"123\"}"))
+                        .content("{\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(status().isNoContent()).andReturn();
         assertThat(res.getRequest().getSession(false).getId()).isNotEqualTo(oldId);
         Cookie newXsrf = res.getResponse().getCookie("XSRF-TOKEN");
@@ -147,7 +153,7 @@ class AuthSecurityTest {
     @Test
     @DisplayName("CSRF トークンのない・違う POST は 403（ほかのサイトから勝手に送らせない）")
     void csrfRequired() throws Exception {
-        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"password\":\"123\"}"))
+        mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(status().isForbidden());
         Session s = loggedIn();
         mvc.perform(post("/api/simulation/stop").session(s.session())).andExpect(status().isForbidden());
@@ -163,10 +169,10 @@ class AuthSecurityTest {
         for (int i = 0; i < 5; i++) {
             mvc.perform(login("wrong", ip)).andExpect(status().isUnauthorized());
         }
-        mvc.perform(login("123", ip))
+        mvc.perform(login(PASSWORD, ip))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().string("Retry-After", "300"));
-        mvc.perform(login("123", newIp())).andExpect(status().isNoContent()); // 別の接続元は影響なし
+        mvc.perform(login(PASSWORD, newIp())).andExpect(status().isNoContent()); // 別の接続元は影響なし
     }
 
     @Test

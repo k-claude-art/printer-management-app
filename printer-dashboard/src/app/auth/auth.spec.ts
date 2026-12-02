@@ -59,10 +59,10 @@ describe('ログイン', () => {
 
   it('パスワードをサーバーに送って確認し、成功したら画面を表示する', async () => {
     await showLogin();
-    await typeAndSubmit('123');
+    await typeAndSubmit('test-password');
 
     const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/auth/login');
-    expect(req.request.body).toEqual({ password: '123' });
+    expect(req.request.body).toEqual({ password: 'test-password' });
     expect(el.querySelector('.nav')).toBeNull(); // サーバーの返事が来るまでは入れない
     req.flush(null, { status: 204, statusText: 'No Content' });
     await fixture.whenStable();

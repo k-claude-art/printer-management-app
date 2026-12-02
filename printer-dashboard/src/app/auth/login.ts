@@ -44,7 +44,6 @@ import { Auth, LoginError, loginError } from './auth';
         <button type="submit" class="btn primary login-submit" [disabled]="!password() || busy()">
           {{ busy() ? t.auth.submitting : t.auth.submit }}
         </button>
-        <p class="login-demo">{{ t.auth.demoHint }}</p>
 
         <div class="login-lang" role="group" [attr.aria-label]="t.settings.sections.language.label">
           @for (l of langs; track l.value) {
