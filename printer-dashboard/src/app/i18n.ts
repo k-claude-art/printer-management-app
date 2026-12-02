@@ -13,7 +13,7 @@ import { Lang, SettingsStore } from './settings/settings-store';
 const ja = {
   appName: 'プリンター管理',
   company: 'ミナト商事株式会社（架空）',
-  nav: { menu: 'メインメニュー', dashboard: 'ダッシュボード', jobs: '印刷ジョブ', errors: 'エラー履歴', settings: '設定' },
+  nav: { menu: 'メインメニュー', dashboard: 'ダッシュボード', jobs: '印刷ジョブ', errors: 'エラー履歴', settings: '設定', logout: 'ログアウト' },
   titles: { dashboard: 'ダッシュボード', printer: 'プリンター詳細', jobs: '印刷ジョブ', errors: 'エラー履歴' } as Record<string, string>,
   sim: { disconnected: 'API未接続', running: 'シミュレーション中', paused: '一時停止中', stop: '停止', resume: '再開' },
   reconnect: '再接続',
@@ -36,6 +36,19 @@ const ja = {
   jobStatus: { printing: '印刷中', waiting: '順番待ち', done: '完了', canceled: 'キャンセル' } satisfies Record<JobStatus, string>,
   level: { error: 'エラー', warning: '警告', info: '情報' } satisfies Record<ErrorLevel, string>,
   toner: { black: 'ブラック', cyan: 'シアン', magenta: 'マゼンタ', yellow: 'イエロー' } satisfies Record<TonerColor, string>,
+
+  auth: {
+    title: 'ログイン',
+    lead: 'パスワードを入力してください。確認はサーバーで行います。',
+    password: 'パスワード',
+    submit: 'ログイン',
+    submitting: '確認中…',
+    wrong: 'パスワードが違います。',
+    locked: (min: number) => `続けて間違えたため、一時的にログインできません。約${min}分後にもう一度お試しください。`,
+    connection: 'サーバーに接続できません。しばらくしてからもう一度お試しください。',
+    expired: 'ログインの有効期限が切れました。もう一度ログインしてください。',
+    demoHint: 'デモ用のパスワード：123',
+  },
 
   dashboard: {
     sub: (n: number | string) => `全${n}台のプリンターの状態`,
@@ -146,7 +159,7 @@ export type Messages = typeof ja;
 const en: Messages = {
   appName: 'Printer Manager',
   company: 'Minato Trading Co., Ltd. (fictional)',
-  nav: { menu: 'Main menu', dashboard: 'Dashboard', jobs: 'Print jobs', errors: 'Error log', settings: 'Settings' },
+  nav: { menu: 'Main menu', dashboard: 'Dashboard', jobs: 'Print jobs', errors: 'Error log', settings: 'Settings', logout: 'Log out' },
   titles: { dashboard: 'Dashboard', printer: 'Printer details', jobs: 'Print jobs', errors: 'Error log' },
   sim: { disconnected: 'API offline', running: 'Simulating', paused: 'Paused', stop: 'Stop', resume: 'Resume' },
   reconnect: 'Reconnect',
@@ -169,6 +182,19 @@ const en: Messages = {
   jobStatus: { printing: 'Printing', waiting: 'Waiting', done: 'Done', canceled: 'Canceled' },
   level: { error: 'Error', warning: 'Warning', info: 'Info' },
   toner: { black: 'Black', cyan: 'Cyan', magenta: 'Magenta', yellow: 'Yellow' },
+
+  auth: {
+    title: 'Log in',
+    lead: 'Enter the password. It is checked on the server.',
+    password: 'Password',
+    submit: 'Log in',
+    submitting: 'Checking…',
+    wrong: 'Incorrect password.',
+    locked: (min: number) => `Too many failed attempts. Please try again in about ${min} min.`,
+    connection: 'Cannot reach the server. Please try again shortly.',
+    expired: 'Your session has expired. Please log in again.',
+    demoHint: 'Demo password: 123',
+  },
 
   dashboard: {
     sub: (n) => `Status of all ${n} printers`,

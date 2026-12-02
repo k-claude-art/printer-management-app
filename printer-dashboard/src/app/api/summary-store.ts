@@ -6,8 +6,9 @@ import { pollResource } from './poll';
  * 集計（GET /api/summary）を定期的に取得して持つ。
  * サイドバーのバッジ・シミュレーションの状態・ダッシュボード上部のカードで共有する。
  * API に接続できているかどうかの判定にも使う。
+ * ログイン中の画面本体（Shell）の providers で作る（ログアウトすると破棄される）。
  */
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class SummaryStore {
   private readonly api = inject(PrinterApi);
   private readonly res = pollResource(() => this.api.summary());

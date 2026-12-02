@@ -40,17 +40,23 @@ npx ng test --watch=false    # 単体テスト（Vitest）を1回実行
   service/MockData             架空の初期データ
   view/Views                   API が返す JSON の形（画面ごとの record）
   web/PrinterController        REST API（/api/...）
+  security/SecurityConfig      ログインとセキュリティの設定（Spring Security）。/api/** はログイン必須
+  security/AuthController      POST /api/auth/login、GET /api/auth/me（ログアウトは SecurityConfig の logout）
+  security/LoginAttemptService 総当たり対策（接続元ごとに5回失敗で5分ロック）
 
 src/app/  （Angular 22）
   models.ts               型定義、API の JSON の形、表示用ラベル
   api/printer-api.ts      API 呼び出しだけ（状態は持たない）。日付の変換もここ
   api/poll.ts             pollResource()：API を定期的に呼んで signal で持つ共通部品
-  api/summary-store.ts    集計（/api/summary）を全画面で共有。API 接続の判定にも使う
+  api/summary-store.ts    集計（/api/summary）を全画面で共有。API 接続の判定にも使う。Shell の providers で作る
+  auth/auth.ts            ログインの状態（Auth）と、401 でログイン画面に戻すインターセプター
+  auth/login.ts           ログイン画面
   i18n.ts                 画面の文言（日本語・英語）。I18n.m() で今の言語の文言を取る。タブのタイトルもここ
   settings/               システム設定のポップアップ（プリンターの登録・編集・削除、言語、画面の更新間隔）と、設定の保存（localStorage）
   shared/ui.ts            小さな共通部品（バッジ、メーター、トナー表示）
   pages/                  画面（dashboard / printer-detail / jobs / errors）。各画面が自分のデータを取得する
-  app.ts, app.html        サイドバー（スマホでは下部タブ）、API 未接続の表示
+  app.ts, app.html        起動時にログイン状態を確認し、ログイン画面か Shell を出す
+  shell.ts, shell.html    ログイン後の画面本体：サイドバー（スマホでは下部タブ）、API 未接続の表示、ログアウト
 src/styles.css            見た目はすべてここ
 proxy.conf.json           開発サーバーの /api をバックエンドへ転送
 ```
@@ -65,6 +71,7 @@ proxy.conf.json           開発サーバーの /api をバックエンドへ転
 | `GET /api/jobs?status=` | 印刷ジョブ | ジョブ＋プリンター名 |
 | `GET /api/errors?level=&unresolved=` | エラー履歴 | エラー＋プリンター名（新しい順） |
 | `POST /api/printers` / `PUT /api/printers/{id}` / `DELETE /api/printers/{id}` | システム設定 | 登録は 201、更新は 200 で、そのプリンターを返す。削除は 204。同じ IP・印刷中の削除は 409（`ConflictException`） |
+| `POST /api/auth/login` / `POST /api/auth/logout` / `GET /api/auth/me` | ログイン | ログインは `{ password }` を受け取り、成功 204・失敗 401・ロック中 429（`Retry-After` 秒）。me はログイン中だけ 200 |
 | `POST /api/...` | 各画面のボタン | 204 No Content（テスト印刷の追加だけ 201 で作成したジョブ） |
 
 - 全データを一括で返す API は作らない。新しい画面には、その画面専用の GET を追加する。
@@ -82,6 +89,15 @@ proxy.conf.json           開発サーバーの /api をバックエンドへ転
 - 消耗品切れ：用紙0枚 → `paper_out`（E-201）、トナーが1色でも0% → `toner_out`（色ごとに E-301）。どちらも印刷を止め、補充・交換で自動的に再開する。「エラーを解除」では直らない。
 - 公開デモ用に、`DemoResetScheduler` が30分ごとに `PrinterSimulator.reset()` で初期データへ戻す（`printer.demo.reset-cron`、`-` で無効）。
 - `tick()` が時間を1単位進める処理。タイマーとは分けてあり、テストからは `tick()` を直接呼ぶ。
+
+## ログイン・セキュリティ
+
+- パスワードの確認は必ずサーバーで行う。フロントにパスワードやハッシュを書かない。設定にはハッシュだけを置く（`printer.auth.password-hash`、BCrypt）。
+- `/api/auth/login` 以外の `/api/**` はログイン必須。新しい API を足しても自動で守られる。
+- POST / PUT / DELETE には CSRF トークンが必要。Angular の HttpClient が `XSRF-TOKEN` Cookie から自動で付ける（相対 URL `/api/...` で呼ぶこと。絶対 URL だと付かない）。
+- ログイン前に `/api/...` のデータを呼ばない。データを取る部品は Shell の中（ログイン後）でだけ作る。
+- `index.html` にインラインのスクリプトを入れない（CSP の `script-src 'self'` で止まる）。そのため本番ビルドの `inlineCritical` は切ってある。
+- バックエンドのセキュリティのテストは `@SpringBootTest` + `MockMvc` で行う（`AuthSecurityTest`）。CSRF はブラウザと同じく Cookie の値をヘッダーで送る（`csrf()` は使わない。共有のフィルターを書き換えて、ほかのテストに影響するため）。
 
 ## 公開（1つのアプリにまとめる）
 

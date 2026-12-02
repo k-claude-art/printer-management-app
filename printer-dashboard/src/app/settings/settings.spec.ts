@@ -10,6 +10,14 @@ const SUMMARY = {
   printingJobs: 4, waitingJobs: 8, lowToner: 2, unresolvedErrors: 5, running: true,
 };
 
+/** 起動時のログイン確認（GET /api/auth/me）に「ログイン済み」と答えて、画面本体を出す */
+async function signedIn() {
+  const fixture = TestBed.createComponent(App);
+  TestBed.inject(HttpTestingController).expectOne('/api/auth/me').flush({ authenticated: true });
+  await fixture.whenStable();
+  return fixture;
+}
+
 describe('システム設定', () => {
   beforeEach(async () => {
     localStorage.clear();
@@ -28,7 +36,7 @@ describe('システム設定', () => {
   });
 
   it('言語を English にすると、画面の文言が英語になり、設定が保存される', async () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = await signedIn();
     TestBed.inject(HttpTestingController).expectOne('/api/summary').flush(SUMMARY);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -44,7 +52,7 @@ describe('システム設定', () => {
   });
 
   it('設定ボタンでポップアップが開き、プリンターの登録では一覧を取得する。登録は POST /api/printers', async () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = await signedIn();
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/summary').flush(SUMMARY);
     await fixture.whenStable();
@@ -78,7 +86,7 @@ describe('システム設定', () => {
   });
 
   it('IP アドレスの形が正しくないと登録ボタンを押せない', async () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = await signedIn();
     TestBed.inject(HttpTestingController).expectOne('/api/summary').flush(SUMMARY);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -96,7 +104,7 @@ describe('システム設定', () => {
   });
 
   it('編集ボタンで詳細 API から今の値をフォームに入れ、PUT /api/printers/{id} で更新する', async () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = await signedIn();
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/summary').flush(SUMMARY);
     await fixture.whenStable();

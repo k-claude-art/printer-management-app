@@ -4,6 +4,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 
+/** 起動時のログイン確認（GET /api/auth/me）に「ログイン済み」と答えて、画面本体を出す */
+async function signedIn() {
+  const fixture = TestBed.createComponent(App);
+  TestBed.inject(HttpTestingController).expectOne('/api/auth/me').flush({ authenticated: true });
+  await fixture.whenStable();
+  return fixture;
+}
+
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -13,7 +21,7 @@ describe('App', () => {
   });
 
   it('起動時は集計（/api/summary）だけを取得し、バッジに件数を出す', async () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = await signedIn();
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/summary').flush({
       totalPrinters: 8, printing: 3, idle: 2, attention: 2, offline: 1,
@@ -30,7 +38,7 @@ describe('App', () => {
   });
 
   it('API に接続できないとメッセージを表示する', async () => {
-    const fixture = TestBed.createComponent(App);
+    const fixture = await signedIn();
     TestBed.inject(HttpTestingController).expectOne('/api/summary').error(new ProgressEvent('error'));
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('APIサーバーに接続できません');
