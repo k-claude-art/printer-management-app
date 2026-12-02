@@ -4,7 +4,7 @@
     {
       "name": "profile",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["-e", "const h=require('http'),f=require('fs');h.createServer((q,s)=>{s.setHeader('Content-Type','text/html; charset=utf-8');s.end(f.readFileSync('index.html'))}).listen(5173,()=>console.log('ready on 5173'))"],
+      "runtimeArgs": ["-e", "const h=require('http'),f=require('fs');h.createServer((q,s)=>{s.setHeader('Content-Type','text/html; charset=utf-8');s.end(f.readFileSync('profile-site/index.html'))}).listen(5173,()=>console.log('ready on 5173'))"],
       "port": 5173
     },
     {

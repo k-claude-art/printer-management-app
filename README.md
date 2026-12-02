@@ -12,6 +12,7 @@
 - バックエンド：Spring Boot 4 / Java 17（`api/`）
 - 自動テスト：JUnit（バックエンド）、Vitest（フロントエンド）
 - 開発：Claude Code（開発ルールは `printer-dashboard/CLAUDE.md`）
+- 作者：KOJ（自己紹介ページ：https://k-claude-art.github.io/ ）
 
 ## できること
 
@@ -24,7 +25,6 @@
 ## 構成
 
 ```
-index.html           自己紹介ページ（作者 KOJ のスキル・経歴。HTML と CSS だけの1ページ）
 printer-dashboard/   Angular（画面）
 api/                 Spring Boot（REST API とシミュレーション）
 Dockerfile           公開用：画面と API を1つのアプリにまとめる

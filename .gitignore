@@ -5,3 +5,6 @@
 # OS・エディターが作るファイル
 .DS_Store
 Thumbs.db
+
+# 自己紹介ページは別のリポジトリ（k-claude-art.github.io）で管理する
+/profile-site/
