@@ -154,6 +154,15 @@
   .work-tags li { background: #fff; color: var(--blue); font-size: 12px; padding: 2px 10px; border-radius: 999px; }
   .work .work-point { color: var(--text); font-size: 13px; }
   .work .work-point + .work-point { margin-top: 6px; }
+  .work-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .work-links a {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: bold; text-decoration: none; border: 1px solid var(--blue);
+  }
+  .work-links a.primary { background: var(--blue); color: #fff; }
+  .work-links a.secondary { background: #fff; color: var(--blue); }
+  .work-links a:hover { opacity: .85; }
+  .work .work-note { font-size: 12px; margin-top: 8px; }
 
   footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 36px; }
 
@@ -301,12 +310,17 @@
       <div class="works">
         <div class="work featured">
           <h3>🖨 プリンター管理ダッシュボード</h3>
-          <p>架空の会社のプリンターを管理するWebアプリ。フロントエンド（Angular）とバックエンド（Spring Boot）を分け、REST APIで通信。状態の一覧、印刷ジョブの順番待ち（並べ替え・キャンセル）、トナー・用紙の残量（トナー切れ・用紙切れで自動停止）、エラー履歴、スマホ対応。ポップアップのシステム設定から、プリンターの登録・編集・削除、日本語／英語の切り替え、画面の更新間隔の変更ができる。印刷の進行や紙詰まりはサーバー側のシミュレーションで再現。</p>
+          <p>架空の会社のプリンターを管理するWebアプリ。フロントエンド（Angular）とバックエンド（Spring Boot）を分け、REST APIで通信。状態の一覧、印刷ジョブの順番待ち（並べ替え・キャンセル）、トナー・用紙の残量（トナー切れ・用紙切れで自動停止）、エラー履歴、スマホ対応。ポップアップのシステム設定から、プリンターの登録・編集・削除、日本語／英語の切り替え、画面の更新間隔の変更ができる。印刷の進行や紙詰まりはサーバー側のシミュレーションで再現。Dockerで画面とAPIを1つのアプリにまとめ、Renderで公開中。</p>
           <ul class="work-tags">
-            <li>Angular 22</li><li>TypeScript</li><li>Signals</li><li>Java 17</li><li>Spring Boot 4</li><li>REST API</li><li>JUnit</li><li>Vitest</li><li>多言語対応</li><li>レスポンシブ</li><li>Claude Code</li>
+            <li>Angular 22</li><li>TypeScript</li><li>Signals</li><li>Java 17</li><li>Spring Boot 4</li><li>REST API</li><li>JUnit</li><li>Vitest</li><li>Docker</li><li>多言語対応</li><li>レスポンシブ</li><li>Claude Code</li>
           </ul>
           <p class="work-point"><b>工夫した点：</b>一括取得ではなく、画面ごとに必要なデータだけを返すAPIを設計（カードを押すと詳細APIを呼ぶ）。状態を変える処理はバックエンドに集約し、画面とタイマーが同時に操作しても壊れないよう排他制御を実装。登録・更新・削除はPOST・PUT・DELETEで分け、入力エラーは400、IPの重複や印刷中の削除は409と、HTTPステータスを使い分け。画面の文言は日英の辞書にまとめ、訳し忘れがあるとビルドエラーになる仕組みにした。</p>
-          <p class="work-point"><b>品質：</b>自動テスト70件（バックエンド53件、フロント17件）。不具合の修正や機能追加では、先にテストを書いて失敗を確認してから実装（テスト駆動）。開発ルールはCLAUDE.mdにまとめ、Claude Codeが規約に沿って開発できるようにした。</p>
+          <p class="work-point"><b>品質：</b>自動テスト74件（バックエンド57件、フロント17件）。不具合の修正や機能追加では、先にテストを書いて失敗を確認してから実装（テスト駆動）。開発ルールはCLAUDE.mdにまとめ、Claude Codeが規約に沿って開発できるようにした。</p>
+          <div class="work-links">
+            <a class="primary" href="https://printer-management-app.onrender.com/" target="_blank" rel="noopener">▶ アプリを開く</a>
+            <a class="secondary" href="https://github.com/k-claude-art/printer-management-app" target="_blank" rel="noopener">GitHub でコードを見る</a>
+          </div>
+          <p class="work-note">※ 無料のサーバーのため、しばらく使われていないと最初の表示に30秒〜1分ほどかかります。</p>
         </div>
         <div class="work">
           <h3>🌐 自己紹介ページ（このページ）</h3>
