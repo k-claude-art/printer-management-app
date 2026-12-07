@@ -20,6 +20,10 @@ import { Auth, LoginError, loginError } from './auth';
         <h1>{{ t.auth.title }}</h1>
         <p class="sub">{{ t.auth.lead }}</p>
 
+        @if (auth.demoHint(); as hint) {
+          <p class="login-hint" role="note">{{ t.auth.demoHint(hint) }}</p>
+        }
+
         @if (auth.expired()) {
           <p class="login-info" role="status">{{ t.auth.expired }}</p>
         }
@@ -69,6 +73,10 @@ export class Login {
   ];
 
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('pw');
+
+  constructor() {
+    this.auth.loadDemoHint();
+  }
 
   protected onInput(event: Event) {
     this.password.set((event.target as HTMLInputElement).value);

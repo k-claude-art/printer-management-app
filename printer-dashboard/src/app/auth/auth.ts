@@ -24,8 +24,20 @@ export class Auth {
   /** ログイン画面に出す理由（セッションが切れて戻されたとき） */
   private readonly _expired = signal(false);
 
+  /** 公開デモ用のパスワードの案内。サーバーの設定から受け取る（画面にはパスワードを書かない） */
+  private readonly _demoHint = signal<string | null>(null);
+
   readonly state = this._state.asReadonly();
   readonly expired = this._expired.asReadonly();
+  readonly demoHint = this._demoHint.asReadonly();
+
+  /** デモ用の案内をサーバーに聞く。案内がない（204）・取得できないときは何も出さない */
+  loadDemoHint(): void {
+    this.http
+      .get<{ hint?: string } | null>('/api/auth/demo-hint')
+      .pipe(catchError(() => of(null)))
+      .subscribe((res) => this._demoHint.set(res?.hint || null));
+  }
 
   /** 起動時に、サーバーのセッションでログイン済みかを確認する */
   check(): void {

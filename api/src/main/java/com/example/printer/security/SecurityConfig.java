@@ -54,7 +54,7 @@ public class SecurityConfig {
                                             SecurityContextRepository contextRepository) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/demo-hint").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfRepository))

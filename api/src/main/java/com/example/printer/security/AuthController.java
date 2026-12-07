@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,15 +48,31 @@ public class AuthController {
     private final SecurityContextRepository contextRepository;
     private final LoginAttemptService attempts;
     private final CsrfTokenRepository csrfRepository;
+    /** 公開デモ用のパスワードの案内（printer.auth.demo-hint）。空なら案内を出さない */
+    private final String demoHint;
 
     public AuthController(AuthenticationManager authenticationManager, SessionAuthenticationStrategy sessionStrategy,
                           SecurityContextRepository contextRepository, LoginAttemptService attempts,
-                          CsrfTokenRepository csrfRepository) {
+                          CsrfTokenRepository csrfRepository,
+                          @Value("${printer.auth.demo-hint:}") String demoHint) {
         this.authenticationManager = authenticationManager;
         this.sessionStrategy = sessionStrategy;
         this.contextRepository = contextRepository;
         this.attempts = attempts;
         this.csrfRepository = csrfRepository;
+        this.demoHint = demoHint == null ? "" : demoHint.strip();
+    }
+
+    /**
+     * 公開デモ用のパスワードの案内。ログインしていなくても取得できる。
+     * 画面（JavaScript）にパスワードを書かないため、案内はサーバーの設定から渡す。設定が空なら 204。
+     */
+    @GetMapping("/demo-hint")
+    public ResponseEntity<Map<String, String>> demoHint() {
+        if (demoHint.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(Map.of("hint", demoHint));
     }
 
     @PostMapping("/login")

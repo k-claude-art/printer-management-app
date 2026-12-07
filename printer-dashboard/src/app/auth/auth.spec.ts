@@ -30,8 +30,15 @@ describe('ログイン', () => {
 
   const unauthorized = { status: 401, statusText: 'Unauthorized' };
 
-  async function showLogin() {
+  const noContent = { status: 204, statusText: 'No Content' };
+
+  /** ログイン画面を出す。デモ用の案内は、指定がなければサーバーが「なし」（204）と返したことにする */
+  async function showLogin(hint?: string) {
     http.expectOne('/api/auth/me').flush(null, unauthorized);
+    await fixture.whenStable();
+    const req = http.expectOne('/api/auth/demo-hint');
+    if (hint === undefined) req.flush(null, noContent);
+    else req.flush({ hint });
     await fixture.whenStable();
   }
 
@@ -50,6 +57,27 @@ describe('ログイン', () => {
     expect(el.querySelector('.nav')).toBeNull();
     http.expectNone('/api/summary');
     http.verify();
+  });
+
+  it('サーバーがデモ用のパスワードの案内を返したら、ログイン画面に表示する', async () => {
+    await showLogin('demo-hint-for-test');
+    expect(el.querySelector('.login-hint')?.textContent).toContain('デモ用のパスワード');
+    expect(el.querySelector('.login-hint')?.textContent).toContain('demo-hint-for-test');
+  });
+
+  it('サーバーが案内を返さない（204）ときは、案内を出さない', async () => {
+    await showLogin();
+    expect(el.querySelector('.login-hint')).toBeNull();
+  });
+
+  it('案内を取得できなくても、ログイン画面はそのまま使える', async () => {
+    http.expectOne('/api/auth/me').flush(null, unauthorized);
+    await fixture.whenStable();
+    http.expectOne('/api/auth/demo-hint').flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(el.querySelector('.login-hint')).toBeNull();
+    expect(el.querySelector('input[type=password]')).not.toBeNull();
+    expect(el.querySelector('[role=alert]')).toBeNull();
   });
 
   it('パスワード欄が空のうちはログインボタンを押せない', async () => {
@@ -112,7 +140,7 @@ describe('ログイン', () => {
 
     el.querySelector<HTMLButtonElement>('.nav-logout')!.click();
     http.expectOne((r) => r.method === 'POST' && r.url === '/api/auth/logout')
-      .flush(null, { status: 204, statusText: 'No Content' });
+      .flush(null, noContent);
     await fixture.whenStable();
     expect(el.querySelector('input[type=password]')).not.toBeNull();
     expect(el.querySelector('.nav')).toBeNull();

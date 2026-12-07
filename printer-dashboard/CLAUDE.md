@@ -41,7 +41,7 @@ npx ng test --watch=false    # 単体テスト（Vitest）を1回実行
   view/Views                   API が返す JSON の形（画面ごとの record）
   web/PrinterController        REST API（/api/...）
   security/SecurityConfig      ログインとセキュリティの設定（Spring Security）。/api/** はログイン必須
-  security/AuthController      POST /api/auth/login、GET /api/auth/me（ログアウトは SecurityConfig の logout）
+  security/AuthController      POST /api/auth/login、GET /api/auth/me、GET /api/auth/demo-hint（ログアウトは SecurityConfig の logout）
   security/LoginAttemptService 総当たり対策（接続元ごとに5回失敗で5分ロック）
 
 src/app/  （Angular 22）
@@ -72,6 +72,7 @@ proxy.conf.json           開発サーバーの /api をバックエンドへ転
 | `GET /api/errors?level=&unresolved=` | エラー履歴 | エラー＋プリンター名（新しい順） |
 | `POST /api/printers` / `PUT /api/printers/{id}` / `DELETE /api/printers/{id}` | システム設定 | 登録は 201、更新は 200 で、そのプリンターを返す。削除は 204。同じ IP・印刷中の削除は 409（`ConflictException`） |
 | `POST /api/auth/login` / `POST /api/auth/logout` / `GET /api/auth/me` | ログイン | ログインは `{ password }` を受け取り、成功 204・失敗 401・ロック中 429（`Retry-After` 秒）。me はログイン中だけ 200 |
+| `GET /api/auth/demo-hint` | デモ用の案内 | ログイン不要。設定 `printer.auth.demo-hint` があれば 200 `{ hint }`、空なら 204 |
 | `POST /api/...` | 各画面のボタン | 204 No Content（テスト印刷の追加だけ 201 で作成したジョブ） |
 
 - 全データを一括で返す API は作らない。新しい画面には、その画面専用の GET を追加する。
@@ -93,6 +94,7 @@ proxy.conf.json           開発サーバーの /api をバックエンドへ転
 ## ログイン・セキュリティ
 
 - パスワードの確認は必ずサーバーで行う。フロントにパスワードやハッシュを書かない。設定にはハッシュだけを置く（`printer.auth.password-hash`、BCrypt）。
+- 例外：公開デモ用のパスワードの案内だけは、設定 `printer.auth.demo-hint` に置き、`GET /api/auth/demo-hint`（ログイン不要）で画面に渡す。空なら 204 で案内を出さない。フロントに直接書かない。
 - `/api/auth/login` 以外の `/api/**` はログイン必須。新しい API を足しても自動で守られる。
 - POST / PUT / DELETE には CSRF トークンが必要。Angular の HttpClient が `XSRF-TOKEN` Cookie から自動で付ける（相対 URL `/api/...` で呼ぶこと。絶対 URL だと付かない）。
 - ログイン前に `/api/...` のデータを呼ばない。データを取る部品は Shell の中（ログイン後）でだけ作る。
